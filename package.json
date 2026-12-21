@@ -1,0 +1,33 @@
+{
+  "name": "jeremycook-dev",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Personal site for jeremycook.dev: Astro static build served by a Cloudflare Worker with static assets.",
+  "scripts": {
+    "dev": "npm run assets && astro dev",
+    "build": "npm run assets && astro build",
+    "preview": "npm run build && wrangler dev",
+    "test": "node --test tests/*.test.js",
+    "check": "npm test && npm run build",
+    "deploy": "npm run check && wrangler deploy",
+    "assets": "node scripts/build-resume.mjs && node scripts/build-og.mjs",
+    "build:review": "SHOW_DRAFTS=1 npm run build"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.5.0"
+  },
+  "devDependencies": {
+    "docx": "^9.16.2",
+    "sharp": "^0.35.6",
+    "wrangler": "^4.173.1"
+  },
+  "overrides": {
+    "css-what": "^8.1.0",
+    "css-select": "^7.0.0"
+  }
+}

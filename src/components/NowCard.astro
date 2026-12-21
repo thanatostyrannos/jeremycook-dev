@@ -1,0 +1,64 @@
+---
+import { projects } from '../data/projects.js';
+const p = projects.find((x) => x.group === 'now');
+// Placeholders until Jeremy supplies real screenshots. Captions name scenes he has described.
+const shots = ['The hub city of Shiining', 'Floor I of the dungeon below the city', 'Yeoj Moreck arrives in Mardel', 'Character creation: choose your origin world'];
+// How the backend fits together, as Jeremy described it (Dec 21, 2026).
+const client = { name: 'Game client', note: 'Unreal Engine 5.8. Players always come in through Cloudflare.' };
+const paths = [
+  { via: 'HTTPS via Cloudflare', name: 'Cloudflare Workers', note: 'wherever HTTP/S makes sense' },
+  { via: 'Layer 4 via Cloudflare', name: 'Microservices', note: 'serverless Kubernetes in the cloud' },
+];
+const cache = { name: 'Shared backend cache', note: 'game state and entity positions, kept between instances' };
+---
+{p && (
+  <article class="now card" aria-labelledby="now-title">
+    <div class="top">
+      <span class="live"><span class="pulse" aria-hidden="true"></span>Personal project · in progress</span>
+      <span class="badge">{p.stage}</span>
+    </div>
+    <h3 id="now-title" class="title">{p.name}</h3>
+    <p class="sum">{p.summary}</p>
+    {p.body.map((para) => <p class="muted">{para}</p>)}
+
+    <div class="flow" role="group" aria-label="How the backend fits together">
+      <div class="box client"><strong>{client.name}</strong><span>{client.note}</span></div>
+      {paths.map((p, i) => (
+        <div class={`box path p${i}`}><em>{p.via} →</em><strong>{p.name}</strong><span>{p.note}</span></div>
+      ))}
+      <div class="box cache"><em>updates →</em><strong>{cache.name}</strong><span>{cache.note}</span></div>
+    </div>
+
+    <div class="shots" role="list" aria-label="Screenshots">
+      {shots.map((s) => (
+        <figure class="shot" role="listitem">
+          <div class="frame"><span class="todo">Screenshot</span></div>
+          <figcaption>{s}</figcaption>
+        </figure>
+      ))}
+    </div>
+
+    <ul class="tags" aria-label="Stack">{p.stack.map((s) => <li>{s}</li>)}</ul>
+  </article>
+)}
+<style>
+  .now { background: linear-gradient(160deg, #0c1a33, #0a1427 60%); border-color: #24406e; padding: 1.5rem 1.5rem 1.35rem; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem; }
+  .live { display: inline-flex; align-items: center; gap: 0.5rem; font: 700 0.72rem/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 rgb(45 212 191 / .6); animation: pulse 2.4s infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgb(45 212 191 / .55); } 70% { box-shadow: 0 0 0 9px rgb(45 212 191 / 0); } 100% { box-shadow: 0 0 0 0 rgb(45 212 191 / 0); } }
+  .title { font-size: 1.6rem; margin-bottom: 0.5rem; }
+  .sum { font-weight: 600; color: var(--text); }
+  .flow { margin: 1.2rem 0; display: grid; grid-template-columns: 1fr 1.2fr 1.2fr; grid-template-areas: 'client p0 .' 'client p1 cache'; gap: 0.5rem; }
+  .box { padding: 0.7rem 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: rgb(10 18 34 / .7); display: flex; flex-direction: column; gap: 0.2rem; }
+  .client { grid-area: client; justify-content: center; }
+  .p0 { grid-area: p0; } .p1 { grid-area: p1; } .cache { grid-area: cache; border-color: rgb(45 212 191 / .4); }
+  .box em { font: 600 0.64rem/1 var(--mono); font-style: normal; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-2); }
+  .box strong { font-size: 0.82rem; color: var(--text); line-height: 1.3; }
+  .box span { font: 0.7rem/1.35 var(--mono); color: var(--muted); }
+  .shots { display: flex; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 0.5rem; margin-top: 0.5rem; scrollbar-color: var(--border) transparent; }
+  .shot { flex: 0 0 15rem; margin: 0; scroll-snap-align: start; }
+  .frame { aspect-ratio: 16 / 9; border-radius: 8px; border: 1px dashed var(--border); background: repeating-linear-gradient(135deg, #0d1a33 0 10px, #0b162c 10px 20px); display: grid; place-items: center; }
+  figcaption { font-size: 0.78rem; color: var(--muted); margin-top: 0.4rem; }
+  @media (max-width: 640px) { .flow { grid-template-columns: 1fr; grid-template-areas: 'client' 'p0' 'p1' 'cache'; } }
+</style>

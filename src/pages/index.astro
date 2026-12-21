@@ -1,0 +1,112 @@
+---
+import Base from '../layouts/Base.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import NowCard from '../components/NowCard.astro';
+import NetworkMap from '../components/NetworkMap.astro';
+import LayerStack from '../components/LayerStack.astro';
+import StatusPanel from '../components/StatusPanel.astro';
+import ProjectGrid from '../components/ProjectGrid.astro';
+import { site, highlights, observabilityIntro } from '../data/site.js';
+import { experience, certifications } from '../data/experience.js';
+import { labIntro, networkingIntro } from '../data/lab.js';
+import { range } from '../data/format.js';
+
+const sameAs = Object.values(site.links).filter(Boolean);
+const current = experience[0];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  url: site.url,
+  email: `mailto:${site.email}`,
+  jobTitle: site.role,
+  description: site.description,
+  ...(sameAs.length ? { sameAs } : {}),
+  knowsAbout: ['Observability', 'Elastic Stack', 'Disaster recovery', 'Hybrid cloud', 'Networking', 'Cloudflare Workers', 'Game backend development', 'Secure software development'],
+  hasCredential: certifications.map((c) => ({ '@type': 'EducationalOccupationalCredential', name: c.name, recognizedBy: { '@type': 'Organization', name: c.issuer } })),
+  worksFor: { '@type': 'Organization', name: current.org },
+};
+---
+<Base jsonLd={jsonLd} home>
+  <section id="about" class="section" aria-labelledby="h-about">
+    <SectionTitle id="about" label="About" />
+    <p>
+      I build applications from the front end to the database, and the dashboards that show how they are doing. At a
+      Department of Defense data center I build Kibana dashboards over more than 150 applications. Before that I wrote,
+      rebuilt and migrated Navy applications and dashboards, front end included.
+    </p>
+    <p class="muted">
+      Outside work I build things end to end: a game backend on <strong>Cloudflare Workers</strong> and serverless Kubernetes, a
+      <strong>hybrid-cloud test network</strong> at home and in Oracle Cloud, and tooling that keeps systems
+      <strong>visible and recoverable</strong>. I hold the CSSLP, have an {site.clearance.replace('Active', 'active')} and served in the U.S. Navy.
+    </p>
+    <ul class="stats">
+      {highlights.map((h) => <li><strong class="mono">{h.value}</strong><span>{h.label}</span></li>)}
+    </ul>
+    <div class="btn-row">
+      <a class="btn primary" href="/resume/">View resume</a>
+      <a class="btn" href="/resume/Jeremy-Cook-Resume.docx" download>Download .docx</a>
+      <a class="btn" href="/contact/">Get in touch</a>
+    </div>
+  </section>
+
+  <section id="now" class="section" aria-labelledby="h-now">
+    <SectionTitle id="now" label="Personal project" bg="After hours" />
+    <NowCard />
+  </section>
+
+  <section id="network" class="section" aria-labelledby="h-network">
+    <SectionTitle id="network" label="Test network" bg="Hybrid cloud" />
+    <p class="lede">{labIntro}</p>
+    <NetworkMap />
+  </section>
+
+  <section id="networking" class="section" aria-labelledby="h-networking">
+    <SectionTitle id="networking" label="Networking, layer 3 and up" bg="Layers 3–7" />
+    <p class="lede">{networkingIntro}</p>
+    <LayerStack />
+  </section>
+
+  <section id="observability" class="section" aria-labelledby="h-observability">
+    <SectionTitle id="observability" label="Observability" />
+    <p class="lede">{observabilityIntro}</p>
+    <StatusPanel />
+  </section>
+
+  <section id="projects" class="section" aria-labelledby="h-projects">
+    <SectionTitle id="projects" label="Side projects" bg="Projects" />
+    <ProjectGrid />
+  </section>
+
+  <section id="experience" class="section" aria-labelledby="h-experience">
+    <SectionTitle id="experience" label="Experience" />
+    <ol class="jobs">
+      {experience.map((job) => (
+        <li class="job lift">
+          <div class="when mono">{range(job.start, job.end)}</div>
+          <div>
+            <h3>{job.role ?? job.title} <span class="org">· {job.org}</span></h3>
+            <p class="muted">{job.summary}</p>
+            <ul class="tags">{job.tags.map((t) => <li>{t}</li>)}</ul>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <p class="more"><a href="/about/">Full experience, skills and certifications →</a></p>
+  </section>
+</Base>
+<style>
+  .stats { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+  .stats li { display: flex; flex-direction: column; gap: 0.3rem; border-left: 2px solid var(--accent); padding-left: 0.8rem; font-size: 0.85rem; color: var(--muted); }
+  .stats strong { font-size: 1.5rem; color: var(--accent); line-height: 1; }
+  .jobs { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4rem; }
+  .job { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1rem; padding: 1rem; border-radius: 10px; border: 1px solid transparent; }
+  .job:hover { border-color: var(--border); }
+  .job h3 { font-size: 1rem; }
+  .job p { margin: 0.2rem 0 0; font-size: 0.92rem; }
+  .when { font-size: 0.72rem; color: var(--faint); text-transform: uppercase; letter-spacing: .06em; padding-top: 0.2rem; }
+  .org { color: var(--accent); font-weight: 500; }
+  .more { margin-top: 1.25rem; font-weight: 600; }
+  @media (max-width: 640px) { .job { grid-template-columns: 1fr; gap: 0.25rem; } }
+</style>

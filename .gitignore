@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+review-export/
+.dev.vars
+.env
+.env.*
+*.log
+public/og.png
+public/resume/

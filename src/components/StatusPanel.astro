@@ -1,0 +1,42 @@
+---
+// Live panel. Numbers come from /api/status (the Worker's cron checks) and from this browser's own
+// page-load timing. Nothing is filled in at build time, so no number on it is made up.
+---
+<section class="panel card" data-status aria-labelledby="status-h">
+  <div class="head">
+    <h3 id="status-h"><span class="state-dot" data-s="unknown" aria-hidden="true"></span>jeremycook.dev</h3>
+    <span class="state mono" data-field="state">checking…</span>
+  </div>
+  <dl class="metrics">
+    <div><dt>Uptime, last 24 h</dt><dd data-field="uptime">—</dd></div>
+    <div><dt>Response p50</dt><dd data-field="p50">—</dd></div>
+    <div><dt>Response p95</dt><dd data-field="p95">—</dd></div>
+    <div><dt>Served from</dt><dd data-field="edge">—</dd></div>
+    <div><dt>Your page load</dt><dd data-field="client">—</dd></div>
+    <div><dt>Last check</dt><dd data-field="last">—</dd></div>
+  </dl>
+  <svg class="spark" viewBox="0 0 200 40" preserveAspectRatio="none" role="img" aria-label="Response times of recent checks" data-spark>
+    <line x1="0" y1="39" x2="200" y2="39" class="base" />
+  </svg>
+  <p class="note mono" data-field="note">The Worker checks this site every 5 minutes. Your page load is measured by your own browser.</p>
+</section>
+<style>
+  .panel { font-size: 0.92rem; background: rgb(8 15 30 / .85); }
+  .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem; }
+  .head h3 { display: flex; align-items: center; gap: 0.55rem; font: 600 0.9rem/1 var(--mono); margin: 0; }
+  .state-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--faint); }
+  .state-dot[data-s='up'] { background: var(--accent); box-shadow: 0 0 10px rgb(45 212 191 / .6); }
+  .state-dot[data-s='degraded'], .state-dot[data-s='pending'] { background: var(--accent-2); box-shadow: 0 0 10px rgb(251 191 36 / .5); }
+  .state-dot[data-s='down'] { background: var(--danger); }
+  .state { font-size: 0.72rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem 1rem; margin: 0 0 1rem; }
+  .metrics div { border-left: 2px solid var(--border); padding-left: 0.7rem; }
+  dt { font: 0.66rem/1.3 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--faint); }
+  dd { margin: 0.2rem 0 0; font: 600 1.15rem/1.2 var(--mono); color: var(--text); }
+  .spark { width: 100%; height: 48px; display: block; }
+  .spark .base { stroke: var(--border); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .spark :global(polyline) { fill: none; stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .spark :global(circle.bad) { fill: var(--danger); }
+  .note { font-size: 0.7rem; color: var(--faint); margin: 0.7rem 0 0; }
+  @media (max-width: 640px) { .metrics { grid-template-columns: 1fr 1fr; } }
+</style>

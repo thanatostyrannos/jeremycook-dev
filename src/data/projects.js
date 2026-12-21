@@ -1,0 +1,201 @@
+// Projects. `status: 'draft'` entries show only in local preview (with a "Draft" badge) and are
+// left out of the production build; `status: 'public'` entries ship.
+// `group` places a project on the home page: 'now' is the Moreck Chronicles card, 'lab' is the
+// test network section, every other group is a column in the side projects grid (projectGroups).
+//
+// Fields: slug, group, name, status ('draft' | 'public'), stage, summary, body[], stack[], tags[], links{}, featured
+
+export const projects = [
+  {
+    slug: 'opscontinuum',
+    group: 'continuity',
+    name: 'opscontinuum',
+    status: 'public',
+    featured: true,
+    stage: 'Intermittent',
+    summary: 'An IT service continuity method and the product that runs it.',
+    body: [
+      'opscontinuum turns two decades of disaster recovery practice into a repeatable method (itscm-skills) and a product that carries it out (ci-observe, "the observer").',
+      'It includes AI agents that do the first review of disaster recovery and continuity plans, flagging gaps before a human reviewer spends time on them.',
+      'The method is published in the public itscm-skills repository. Alongside ci-observe, a read-only service continuity observability product, I am building es-doctor, an Elasticsearch diagnostics tool.',
+      'It runs and is tested in my own lab, rebuilt around GitOps so every environment can be torn down and stood back up from code.',
+    ],
+    stack: ['AI agents', 'GitOps', 'Kubernetes', 'Observability'],
+    tags: ['Continuity', 'AI', 'Product'],
+    links: {},
+  },
+  {
+    slug: 'picoagent',
+    group: 'continuity',
+    name: 'picoagent',
+    status: 'public',
+    featured: true,
+    stage: 'Intermittent',
+    summary: 'A small agent runtime that powers the opscontinuum tooling.',
+    body: [
+      'picoagent is the agent runtime at the center of the opscontinuum ecosystem. Its plugin architecture bounds what tools and credentials an agent can use, and it has about 1,350 automated tests.',
+    ],
+    stack: ['Agent runtime', 'LLM tooling'],
+    tags: ['AI', 'Runtime'],
+    links: {},
+  },
+  {
+    slug: 'lab',
+    group: 'lab',
+    name: 'Personal technology lab',
+    status: 'public',
+    featured: true,
+    stage: 'Running since 2011',
+    summary: 'A hybrid-cloud lab where I try everything before I recommend it.',
+    body: [
+      'A multi-server lab with VMware vSphere and Harvester clusters, Active Directory, Oracle Database, MinIO object storage and Elasticsearch.',
+      'Oracle Cloud resources are provisioned with Terraform and configured with Ansible, joined to the lab by a site-to-site VPN with default-deny, zero trust rules between every network.',
+      'Lab, personal, smart-device and wireless traffic sit on separate VLANs behind firewalls and load balancers. The whole setup was recently rebuilt around GitOps with Flux and Argo CD.',
+    ],
+    stack: ['vSphere', 'Harvester', 'Terraform', 'Ansible', 'OCI', 'Flux', 'Argo CD', 'MinIO', 'Elastic'],
+    tags: ['Infrastructure', 'Security', 'GitOps'],
+    links: {},
+  },
+  {
+    slug: 'nemoai',
+    group: 'ai',
+    name: 'NemoAI',
+    status: 'public',
+    featured: true,
+    stage: 'Intermittent',
+    summary: 'A local-first LLM harness and command-line agent with tiered memory.',
+    body: [
+      'A zero-dependency Node.js (ESM) command-line harness that talks to several model providers and to local models.',
+      'It has a tiered memory system, an MCP client for Jira and GitLab, and support for reusable skills, and it is being extended with ComfyUI image generation.',
+      'The build is run as ten milestones under architecture decision records, so every design choice is written down before it is coded.',
+    ],
+    stack: ['Node.js', 'MCP', 'LLMs', 'ComfyUI'],
+    tags: ['AI', 'Developer tools'],
+    links: {},
+  },
+  {
+    slug: 'agentic-os',
+    group: 'ai',
+    name: 'Agentic OS',
+    status: 'public',
+    featured: false,
+    stage: 'Intermittent',
+    summary: 'A multi-tenant agentic operating system with security designed in from the first line.',
+    body: [
+      'A specification and multi-agent implementation loop for a platform that gives every user a personal AI workspace, with team and leadership views on the same foundation.',
+      'Security invariants come first: tenant isolation, default deny, brokered short-lived credentials, prompt-injection defenses and an audit trail for every agent action.',
+      'The build loop routes work between models by complexity and escalates only on repeated failure, with a feature register tracking every requirement to done.',
+    ],
+    stack: ['TypeScript', 'PostgreSQL', 'Multi-agent orchestration'],
+    tags: ['AI', 'Security', 'Architecture'],
+    links: {},
+  },
+  {
+    slug: 'publishing-pipeline',
+    group: 'publishing',
+    name: 'AI publishing pipeline',
+    status: 'public',
+    featured: false,
+    stage: 'Active Development',
+    summary: 'Script to print-ready book, with a human approving each stage.',
+    body: [
+      'A command-line pipeline that turns a structured manuscript into art prompts, generated and upscaled art, and print-ready interior and cover PDFs for Amazon KDP.',
+      'Each phase stops at an approval gate, and character reference sheets are treated as canon over anything generated.',
+      'Built for Persephone House, the children\'s picture book imprint I run.',
+    ],
+    stack: ['CLI pipeline', 'Image generation APIs', 'PDF layout'],
+    tags: ['AI', 'Automation', 'Publishing'],
+    links: {},
+  },
+  {
+    slug: 'model-research',
+    group: 'ai',
+    name: 'Proteus and Mnemosyne',
+    status: 'public',
+    featured: false,
+    stage: 'Intermittent',
+    summary: 'A learning-first study of mixture-of-experts models and LLM memory systems.',
+    body: [
+      'A self-directed research lab: a frontier survey, a learning curriculum and a small ablation rig (20M to 300M parameters) for testing model and memory designs.',
+      'Proteus is the model architecture track; Mnemosyne is the layered memory track.',
+    ],
+    stack: ['PyTorch', 'ROCm', 'Mixture of experts'],
+    tags: ['AI', 'Research'],
+    links: {},
+  },
+  {
+    slug: 'localization-toolkit',
+    group: 'publishing',
+    name: 'Localization workflow toolkit',
+    status: 'public',
+    featured: false,
+    stage: 'Active Development',
+    summary: 'AI-assisted localization for small publishers.',
+    body: [
+      'A publishing productivity tool that helps small publishers localize picture books, proven first on my own imprint and aimed at Japanese publishers.',
+    ],
+    stack: ['LLMs', 'Publishing workflow'],
+    tags: ['AI', 'Product'],
+    links: {},
+  },
+  {
+    slug: 'moreck-chronicles',
+    group: 'now',
+    name: 'Moreck Chronicles',
+    status: 'public',
+    featured: true,
+    stage: 'Active Development',
+    summary: 'My main personal project, built outside work: an original MMORPG with classless, gear-based play and a cloud backend built on Cloudflare Workers and microservices.',
+    body: [
+      'Abilities come from the gear you wear plus a skill layer, and experience earns skill points. There are no fixed classes.',
+      'There is no single dedicated server. Players always come in through Cloudflare. From there, the Unreal Engine 5.8 client talks to Cloudflare Workers wherever HTTPS makes sense, and real-time layer 4 traffic goes to microservices on serverless Kubernetes in the cloud, which update a shared backend cache so game state and entity positions carry across instances.',
+      'It is a Steam project. The build is test-driven and every change is gated by CI.',
+    ],
+    stack: ['Steam', 'Unreal Engine 5.8', 'Cloudflare Workers', 'Microservices', 'Serverless Kubernetes', 'Shared state cache', 'TDD', 'CI'],
+    tags: ['Games', 'Steam', 'Backend', 'Cloudflare'],
+    links: {},
+  },
+  {
+    slug: 'home-network-as-code',
+    group: 'infrastructure',
+    name: 'Home network as code',
+    status: 'public',
+    featured: false,
+    stage: 'Complete',
+    summary: 'The core home network written down as configuration, with secrets kept out of git.',
+    body: [
+      'Firewall and router, VLANs, Wi-Fi access points and servers described as code and kept separate from the lab pieces of each project, the way a company would separate them.',
+      'Meant to grow into a model of how a small network should be documented.',
+    ],
+    stack: ['Config as code', 'VLANs', 'Firewall'],
+    tags: ['Networking', 'Infrastructure'],
+    links: {},
+  },
+  {
+    slug: 'heliosledger',
+    group: 'research',
+    name: 'HeliosLedger',
+    status: 'public',
+    featured: false,
+    stage: 'Intermittent',
+    summary: 'A post-quantum ledger protocol concept.',
+    body: ['A protocol proposal for a ledger built on post-quantum cryptography.'],
+    stack: ['Post-quantum cryptography'],
+    tags: ['Research'],
+    links: {},
+  },
+];
+
+/** Columns of the side projects grid, in order. */
+export const projectGroups = [
+  { id: 'continuity', label: 'Continuity and observability' },
+  { id: 'ai', label: 'AI tooling and research' },
+  { id: 'infrastructure', label: 'Infrastructure' },
+  { id: 'publishing', label: 'Publishing' },
+  { id: 'research', label: 'Protocols' },
+];
+
+/** Projects visible in this build. Drafts appear only when SHOW_DRAFTS=1. */
+export function visibleProjects(showDrafts) {
+  return projects.filter((p) => p.status === 'public' || showDrafts);
+}

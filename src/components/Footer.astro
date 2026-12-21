@@ -1,0 +1,22 @@
+---
+import { site } from '../data/site.js';
+const year = new Date().getFullYear();
+---
+<footer class="colophon">
+  <p>
+    Designed and built by {site.name}. Static pages from Astro, served from Cloudflare's edge by a Worker that also runs
+    the contact form and the status checks.
+  </p>
+  <p class="meta mono">
+    <span>© {year}</span>
+    <span>Local time <time data-clock data-tz={site.timeZone}>--:--</time> {site.timeZoneLabel}</span>
+    <span class="cf"><span class="dot" aria-hidden="true"></span>Built on Cloudflare</span>
+  </p>
+</footer>
+<style>
+  .colophon { border-top: 1px solid var(--border); padding-top: 1.5rem; color: var(--faint); font-size: 0.85rem; max-width: 34rem; }
+  .meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; font-size: 0.75rem; margin: 0; }
+  .cf { display: inline-flex; align-items: center; gap: 0.45rem; color: var(--accent-2); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-2); }
+  time { color: var(--muted); }
+</style>

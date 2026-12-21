@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { visibleProjects } from '../data/projects.js';
+import { showDrafts } from '../data/flags.js';
+const list = visibleProjects(showDrafts).sort((a, b) => (b.group === 'now') - (a.group === 'now'));
+---
+<Base title="Projects" description="Things Jeremy Cook is building: Moreck Chronicles on Cloudflare Workers, IT service continuity tooling, agent runtimes, local LLM tooling and lab infrastructure.">
+  <div class="page-head">
+    <p class="eyebrow">Projects</p>
+    <h1>What I am building</h1>
+  </div>
+  <p class="lede muted">Most of this runs in my own lab first. It is where I test ideas before I would ever recommend them at work.</p>
+  {showDrafts && (
+    <p class="note card">Review preview: entries marked <span class="badge draft">Draft</span> are hidden on the live site until they are set to public in <code>src/data/projects.js</code>.</p>
+  )}
+  {list.length > 0 ? (
+    <div class="stack">
+      {list.map((p) => <ProjectCard project={p} />)}
+    </div>
+  ) : (
+    <p class="card note">Project write-ups are being finalized. In the meantime, the <a href="/about/">about page</a> covers my work in detail.</p>
+  )}
+</Base>
+<style>
+  .lede { max-width: 44rem; font-size: 1.1rem; }
+  .stack { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); margin-top: 2rem; }
+  .note { margin-top: 1.25rem; font-size: 0.95rem; }
+</style>

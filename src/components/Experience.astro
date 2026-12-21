@@ -1,0 +1,43 @@
+---
+import { experience, earlierCareer, independentWork, splitLead } from '../data/experience.js';
+import { range } from '../data/format.js';
+const { compact = false } = Astro.props;
+const extra = [earlierCareer, ...independentWork];
+---
+<ol class="timeline">
+  {experience.map((job) => (
+    <li>
+      <div class="when">{range(job.start, job.end)}</div>
+      <div class="what">
+        <h3>{job.title}</h3>
+        {job.role && <p class="role">{job.role}</p>}
+        <p class="org">{job.org} · {job.place}</p>
+        {compact ? <p class="muted">{job.summary}</p> : (
+          <ul class="bullets">{job.bullets.map((b) => { const { lead, text } = splitLead(b); return <li>{lead && <strong>{lead}: </strong>}{text}</li>; })}</ul>
+        )}
+        {!compact && <ul class="tags">{job.tags.map((t) => <li>{t}</li>)}</ul>}
+      </div>
+    </li>
+  ))}
+  {!compact && extra.map((x) => (
+    <li>
+      <div class="when">{x.years}</div>
+      <div class="what">
+        <h3>{x.title}</h3>
+        {x.subtitle && <p class="org">{x.subtitle}</p>}
+        <ul class="bullets">{x.bullets.map((b) => { const { lead, text } = splitLead(b); return <li>{lead && <strong>{lead}: </strong>}{text}</li>; })}</ul>
+      </div>
+    </li>
+  ))}
+</ol>
+<style>
+  .timeline { list-style: none; padding: 0; margin: 0; }
+  .timeline > li { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1.25rem; padding: 1.4rem 0; border-top: 1px solid var(--border); }
+  .when { font: 500 0.8rem/1.5 var(--mono); color: var(--muted); padding-top: 0.2rem; }
+  .role { color: var(--text); font-weight: 600; margin: 0.1rem 0 0.2rem; font-size: 0.95rem; }
+  .org { color: var(--accent); font-weight: 500; margin-bottom: 0.6rem; }
+  .bullets { margin: 0; padding-left: 1.1rem; }
+  .bullets li { margin-bottom: 0.45rem; }
+  .bullets strong { color: var(--text); }
+  @media (max-width: 640px) { .timeline > li { grid-template-columns: 1fr; gap: 0.3rem; } }
+</style>

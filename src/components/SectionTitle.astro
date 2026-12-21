@@ -1,0 +1,7 @@
+---
+// Small mono heading with a huge faint outlined word behind it.
+const { id, label, bg } = Astro.props;
+---
+<div class="section-title" data-bg={bg ?? label}>
+  <h2 id={`h-${id}`}>{label}</h2>
+</div>

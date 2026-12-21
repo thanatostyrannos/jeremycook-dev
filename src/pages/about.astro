@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import Experience from '../components/Experience.astro';
+import { site } from '../data/site.js';
+import { certifications, skills, education } from '../data/experience.js';
+---
+<Base title="About" description={`About ${site.name}: experience, skills, certifications and education.`}>
+  <div class="page-head">
+    <p class="eyebrow">About</p>
+    <h1>I build dashboards, automate workflows and move applications onto new platforms.</h1>
+  </div>
+
+  <div class="bio">
+    <p>
+      I started in IT on the helpdesk, spent about five years there, and later managed a helpdesk team and hired for it.
+      From there I moved through IT leadership, systems and network engineering, and more than a decade of software and
+      platform work for the Navy and the Department of Defense.
+    </p>
+    <p>
+      Today I am an IT Specialist and technical lead at the Defense Manpower Data Center. I build Kibana dashboards and the
+      Integrated Operations Dashboard over Elastic data from more than 150 applications, set data and ingest standards across
+      210 production applications, and run Elastic ML anomaly detection that automatically opens ServiceNow incident
+      tickets. I use generative AI through GenAI.mil and built a Google Vertex AI agent in its visual, low-code designer.
+    </p>
+    <p>
+      Before that I was lead software developer at Puget Sound Naval Shipyard. I carried out extensive migrations of shipyard
+      applications and dashboards, and rewrote the access control and personnel security application that NAVSEA adopted
+      across naval shipyards, data layer to front end, leading its Agile team to a first release in six months.
+    </p>
+    <p>
+      Outside work I run a hybrid-cloud lab and build service continuity tooling and an agent runtime under opscontinuum.
+      I am a U.S. Navy veteran, hold the CSSLP, and have an {site.clearance.replace('Active', 'active')}.
+    </p>
+    <div class="btn-row">
+      <a class="btn primary" href="/resume/Jeremy-Cook-Resume.docx" download>Download resume (.docx)</a>
+      <a class="btn" href="/projects/">See projects</a>
+    </div>
+  </div>
+
+  <h2 id="experience">Experience</h2>
+  <Experience />
+
+  <h2 id="skills">Skills</h2>
+  <div class="grid">
+    {skills.map((s) => (
+      <div class="card"><h3>{s.group}</h3><ul class="tags">{s.items.map((i) => <li>{i}</li>)}</ul></div>
+    ))}
+  </div>
+
+  <h2 id="certifications">Certifications and education</h2>
+  <ul class="certs">
+    {certifications.map((c) => <li class="card"><strong>{c.name}</strong><span class="muted">{c.issuer} · {c.status}</span></li>)}
+    {education.map((e) => <li class="card"><strong>{e.name}</strong><span class="muted">{e.detail}</span></li>)}
+  </ul>
+</Base>
+<style>
+  h1 { max-width: 46rem; font-size: clamp(1.8rem, 3vw + 1rem, 2.8rem); }
+  .bio { max-width: 46rem; font-size: 1.08rem; }
+  .certs { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
+  .certs li { display: flex; flex-direction: column; gap: 0.3rem; }
+</style>

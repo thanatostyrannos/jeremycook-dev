@@ -1,0 +1,42 @@
+---
+import { projectGroups, visibleProjects } from '../data/projects.js';
+import { showDrafts } from '../data/flags.js';
+const list = visibleProjects(showDrafts);
+const groups = projectGroups
+  .map((g) => ({ ...g, items: list.filter((p) => p.group === g.id) }))
+  .filter((g) => g.items.length);
+---
+<div class="groups">
+  {groups.map((g) => (
+    <section class="group" aria-label={g.label}>
+      <h3 class="glabel mono">{g.label}</h3>
+      <div class="cards">
+        {g.items.map((p) => (
+          <article class="card lift proj" id={p.slug}>
+            <div class="ph">
+              <h4>{p.name}</h4>
+              <div class="badges">
+                {p.status === 'draft' && <span class="badge draft">Draft</span>}
+                <span class="badge">{p.stage}</span>
+              </div>
+            </div>
+            <p class="muted">{p.summary}</p>
+            <ul class="tags">{p.stack.slice(0, 5).map((s) => <li>{s}</li>)}</ul>
+          </article>
+        ))}
+      </div>
+    </section>
+  ))}
+</div>
+<p class="more"><a href="/projects/">Read the full write-ups →</a></p>
+<style>
+  .groups { display: grid; gap: 2rem; }
+  .glabel { font-size: 0.72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-2); margin: 0 0 0.75rem; }
+  .cards { display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+  .ph { display: flex; justify-content: space-between; gap: 0.6rem; align-items: start; margin-bottom: 0.4rem; }
+  h4 { margin: 0; font-size: 1rem; color: #f1f5ff; }
+  .badges { display: flex; gap: 0.3rem; }
+  .proj p { font-size: 0.9rem; margin: 0; }
+  .proj { scroll-margin-top: 3rem; }
+  .more { margin-top: 1.5rem; font-weight: 600; }
+</style>

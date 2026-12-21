@@ -1,0 +1,59 @@
+---
+import { site, sections } from '../data/site.js';
+// On the home page the links are in-page anchors; elsewhere they lead back to the home page.
+const { home = false } = Astro.props;
+const href = (id) => (home ? `#${id}` : `/#${id}`);
+const links = Object.entries(site.links).filter(([, url]) => url);
+const names = { linkedin: 'LinkedIn', github: 'GitHub', gitlab: 'GitLab' };
+const pages = [
+  { href: '/resume/', label: 'Resume' },
+  { href: '/contact/', label: 'Contact' },
+];
+const path = Astro.url.pathname;
+const Name = home ? 'h1' : 'p';
+---
+<header class="side">
+  <div class="id">
+    <a class="name" href="/"><Name class="who">{site.name}</Name></a>
+    <p class="role">{site.role}</p>
+    <p class="tag muted">{site.tagline}</p>
+  </div>
+
+  <nav class="sections" aria-label="Sections">
+    <ul>
+      {sections.map((s, i) => (
+        <li><a href={href(s.id)} data-spy={s.id}><span class="num">0{i + 1}</span><span class="bar" aria-hidden="true"></span><span class="txt">{s.label}</span></a></li>
+      ))}
+    </ul>
+  </nav>
+
+  <div class="foot">
+    <ul class="pages">
+      {pages.map((p) => <li><a href={p.href} aria-current={path.startsWith(p.href) ? 'page' : undefined}>{p.label}</a></li>)}
+      <li><a href={`mailto:${site.email}`}>Email</a></li>
+      {links.map(([k, url]) => <li><a href={url} rel="me noopener">{names[k] ?? k}</a></li>)}
+    </ul>
+  </div>
+</header>
+<style>
+  .side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding-block: 6rem 3rem; }
+  .name { text-decoration: none; }
+  .who { font-size: clamp(2.3rem, 2.5vw + 1rem, 3rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; color: #f1f5ff; margin: 0; }
+  .role { font-size: 1.15rem; font-weight: 600; color: var(--text); margin: 0.6rem 0 0.8rem; }
+  .tag { max-width: 21rem; }
+  .sections ul { list-style: none; padding: 0; margin: 2.5rem 0 0; }
+  .sections a { display: flex; align-items: center; gap: 0.75rem; padding: 0.42rem 0; color: var(--faint); text-decoration: none; font: 600 0.74rem/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; }
+  .num { color: var(--faint); font-size: 0.68rem; }
+  .bar { display: block; height: 1px; width: 2rem; background: currentColor; transition: width .2s, background .2s; }
+  .sections a:hover, .sections a.active { color: var(--text); }
+  .sections a:hover .bar, .sections a.active .bar { width: 4rem; background: var(--accent); }
+  .sections a.active .num { color: var(--accent); }
+  .pages { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; list-style: none; padding: 0; margin: 0 0 1rem; font-size: 0.92rem; }
+  .pages a { color: var(--muted); text-decoration: none; }
+  .pages a:hover, .pages a[aria-current='page'] { color: var(--accent); }
+  @media (max-width: 1023px) {
+    .side { position: static; height: auto; padding-block: 3.5rem 1.5rem; }
+    .sections { display: none; }
+    .foot { margin-top: 1.5rem; }
+  }
+</style>

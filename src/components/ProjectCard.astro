@@ -1,0 +1,32 @@
+---
+const { project, compact = false } = Astro.props;
+---
+<article class="card project" id={project.slug}>
+  <div class="head">
+    <h3>{project.name}</h3>
+    <div class="badges">
+      {project.status === 'draft' && <span class="badge draft">Draft</span>}
+      <span class="badge">{project.stage}</span>
+    </div>
+  </div>
+  <p class="summary">{project.summary}</p>
+  {!compact && project.body.map((para) => <p class="muted">{para}</p>)}
+  <ul class="tags" aria-label="Stack">
+    {project.stack.map((s) => <li>{s}</li>)}
+  </ul>
+  {Object.keys(project.links ?? {}).length > 0 && (
+    <p class="links">
+      {Object.entries(project.links).map(([label, url]) => <a href={url} rel="noopener">{label}</a>)}
+    </p>
+  )}
+  {compact && <a class="more" href={`/projects/#${project.slug}`}>Read more<span class="sr"> about {project.name}</span></a>}
+</article>
+<style>
+  .head { display: flex; justify-content: space-between; align-items: start; gap: 0.75rem; }
+  .badges { display: flex; gap: 0.35rem; flex-wrap: wrap; justify-content: end; }
+  .summary { font-weight: 600; }
+  .links { display: flex; gap: 1rem; margin-top: 0.9rem; }
+  .more { display: inline-block; margin-top: 0.9rem; font-weight: 600; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .project { scroll-margin-top: 5rem; }
+</style>

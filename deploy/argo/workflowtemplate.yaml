@@ -1,0 +1,76 @@
+# Optional: deploy from your own Argo Workflows instead of GitHub Actions.
+#
+# One-time setup in the namespace you run it in:
+#   kubectl create secret generic jeremycook-dev-git \
+#     --from-literal=username=<github user> --from-literal=token=<fine-grained PAT, Contents: read-only, this repo only>
+#   kubectl create secret generic jeremycook-dev-cloudflare \
+#     --from-literal=api-token=<Cloudflare "Edit Cloudflare Workers" token> --from-literal=account-id=<account id>
+#   kubectl apply -f deploy/argo/workflowtemplate.yaml
+#
+# Run:  argo submit --from workflowtemplate/jeremycook-dev-deploy -p revision=main --watch
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: jeremycook-dev-deploy
+spec:
+  entrypoint: deploy
+  serviceAccountName: default
+  automountServiceAccountToken: false
+  activeDeadlineSeconds: 1800
+  podGC:
+    strategy: OnWorkflowCompletion
+  arguments:
+    parameters:
+      - name: repo
+        value: https://github.com/thanatostyrannos/jeremycook-dev.git
+      - name: revision
+        value: main
+  templates:
+    - name: deploy
+      inputs:
+        artifacts:
+          - name: source
+            path: /work/src
+            git:
+              repo: "{{workflow.parameters.repo}}"
+              revision: "{{workflow.parameters.revision}}"
+              depth: 1
+              usernameSecret:
+                name: jeremycook-dev-git
+                key: username
+              passwordSecret:
+                name: jeremycook-dev-git
+                key: token
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      container:
+        image: node:22-bookworm-slim
+        workingDir: /work/src
+        command: [sh, -euc]
+        args:
+          - |
+            export HOME=/tmp npm_config_cache=/tmp/.npm
+            npm ci
+            npm test
+            npm audit --audit-level=high
+            npm run build
+            npx --no-install wrangler deploy
+        env:
+          - name: CLOUDFLARE_API_TOKEN
+            valueFrom:
+              secretKeyRef: { name: jeremycook-dev-cloudflare, key: api-token }
+          - name: CLOUDFLARE_ACCOUNT_ID
+            valueFrom:
+              secretKeyRef: { name: jeremycook-dev-cloudflare, key: account-id }
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: [ALL]
+        resources:
+          requests: { cpu: 500m, memory: 1Gi }
+          limits: { memory: 2Gi }

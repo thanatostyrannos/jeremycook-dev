@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://jeremycook.dev/sitemap-index.xml

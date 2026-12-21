@@ -1,0 +1,36 @@
+---
+import { layers } from '../data/lab.js';
+---
+<ol class="stack" aria-label="Network layers, top to bottom">
+  {layers.map((l) => (
+    <li class={l.focus ? 'focus' : 'below'}>
+      {l.focus ? (
+        <details open={l.n === 3}>
+          <summary><span class="n mono">L{l.n}</span><span class="nm">{l.name}</span><span class="cue mono" aria-hidden="true">+</span></summary>
+          <ul class="pts">{l.points.map((p) => <li>{p}</li>)}</ul>
+          {l.toAdd && <p><span class="todo">{l.toAdd}</span></p>}
+        </details>
+      ) : (
+        <div class="row"><span class="n mono">L{l.n}</span><span class="nm">{l.name}</span><span class="note mono">below my focus</span></div>
+      )}
+    </li>
+  ))}
+</ol>
+<style>
+  .stack { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4rem; }
+  .stack > li { border: 1px solid var(--border); border-radius: 8px; background: rgb(17 29 56 / .7); }
+  .stack > li.focus { border-left: 3px solid var(--accent); }
+  .stack > li.below { opacity: .45; border-style: dashed; }
+  summary, .row { display: flex; align-items: center; gap: 0.9rem; padding: 0.7rem 0.95rem; cursor: pointer; list-style: none; }
+  .row { cursor: default; }
+  summary::-webkit-details-marker { display: none; }
+  .n { color: var(--accent); font-weight: 700; font-size: 0.8rem; width: 1.8rem; }
+  .below .n { color: var(--faint); }
+  .nm { font-weight: 600; flex: 1; }
+  .cue { color: var(--muted); transition: transform .2s; }
+  details[open] .cue { transform: rotate(45deg); color: var(--accent); }
+  .note { font-size: 0.68rem; color: var(--faint); }
+  .pts { margin: 0; padding: 0 1.2rem 0.9rem 3.9rem; color: var(--muted); font-size: 0.93rem; }
+  .pts li { margin-bottom: 0.35rem; }
+  details p { padding: 0 1rem 0.9rem 3.7rem; margin: 0; }
+</style>
