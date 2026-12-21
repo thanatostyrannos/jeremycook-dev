@@ -1,52 +1,82 @@
-# Deploys to Cloudflare only when you start it: run this workflow by hand from main,
-# or publish a GitHub release. It reruns the full CI first.
+# Deploys to Cloudflare on every push:
+#   dev  branch -> Worker "jeremycook-dev-dev" on dev.jeremycook.dev (test site, not indexed)
+#   main branch -> Worker "jeremycook-dev" on jeremycook.dev and www.jeremycook.dev
+# It reruns the full CI first. You can also run it by hand from either branch.
 #
-# Secrets (Settings > Secrets and variables > Actions, or on the "production" environment):
+# Secrets (Settings > Secrets and variables > Actions). Until CLOUDFLARE_API_TOKEN is set,
+# the deploy job skips itself instead of failing.
 #   CLOUDFLARE_API_TOKEN   token from the "Edit Cloudflare Workers" template, limited to
 #                          your account and the jeremycook.dev zone
 #   CLOUDFLARE_ACCOUNT_ID  your Cloudflare account id
+#   STATUS_KV_ID           id of the production STATUS_KV namespace
+#   STATUS_KV_DEV_ID       id of the dev STATUS_KV namespace
+# The KV ids are filled into wrangler.jsonc at deploy time, so they are never committed.
 name: Deploy
 
 on:
+  push:
+    branches: [main, dev]
   workflow_dispatch:
-  release:
-    types: [published]
 
 permissions:
   contents: read
 
 concurrency:
-  group: deploy-production
+  group: deploy-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   verify:
-    if: github.event_name == 'release' || github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev'
     uses: ./.github/workflows/ci.yml
 
   deploy:
-    name: Deploy to Cloudflare
+    name: Deploy to Cloudflare (${{ github.ref_name }})
     needs: verify
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment:
-      name: production
-      url: https://jeremycook.dev
+      name: ${{ github.ref_name == 'main' && 'production' || 'dev' }}
+      url: ${{ github.ref_name == 'main' && 'https://jeremycook.dev' || 'https://dev.jeremycook.dev' }}
+    env:
+      HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+      IS_MAIN: ${{ github.ref_name == 'main' }}
     steps:
+      - name: Skip when Cloudflare secrets are not set yet
+        if: env.HAS_TOKEN != 'true'
+        run: echo "::notice::CLOUDFLARE_API_TOKEN is not set, so nothing was deployed."
+
       - uses: actions/checkout@v5
+        if: env.HAS_TOKEN == 'true'
         with:
           persist-credentials: false
 
       - uses: actions/setup-node@v5
+        if: env.HAS_TOKEN == 'true'
         with:
           node-version-file: .nvmrc
           cache: npm
 
-      - run: npm ci
-      - run: npm run build
+      - if: env.HAS_TOKEN == 'true'
+        run: npm ci
+
+      - name: Fill in KV namespace ids
+        if: env.HAS_TOKEN == 'true'
+        env:
+          STATUS_KV_ID: ${{ secrets.STATUS_KV_ID }}
+          STATUS_KV_DEV_ID: ${{ secrets.STATUS_KV_DEV_ID }}
+        run: |
+          sed -i "s/REPLACE_WITH_STATUS_KV_ID/${STATUS_KV_ID}/; s/REPLACE_WITH_STATUS_KV_DEV_ID/${STATUS_KV_DEV_ID}/" wrangler.jsonc
+
+      - name: Build
+        if: env.HAS_TOKEN == 'true'
+        run: |
+          if [ "$IS_MAIN" = "true" ]; then npm run build; else SITE_ENV=dev npm run build; fi
 
       - name: wrangler deploy
+        if: env.HAS_TOKEN == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx --no-install wrangler deploy
+        run: |
+          if [ "$IS_MAIN" = "true" ]; then npx --no-install wrangler deploy; else npx --no-install wrangler deploy --env dev; fi

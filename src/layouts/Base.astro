@@ -14,6 +14,8 @@ const { title, description = site.description, jsonLd = null, home = false } = A
 const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.role}`;
 const canonical = new URL(Astro.url.pathname, site.url).href;
 const ogImage = new URL('/og.png', site.url).href;
+// The dev branch builds with SITE_ENV=dev for dev.jeremycook.dev: kept out of search and marked as a test site.
+const isDev = process.env.SITE_ENV === 'dev';
 ---
 <!doctype html>
 <html lang="en">
@@ -22,6 +24,7 @@ const ogImage = new URL('/og.png', site.url).href;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {isDev && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="home" href="/" />
@@ -42,6 +45,7 @@ const ogImage = new URL('/og.png', site.url).href;
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <div class="glow" aria-hidden="true"></div>
+    {isDev && <p class="dev-flag" role="note">Test site · dev branch</p>}
     <div class="shell">
       <Sidebar home={home} />
       <div class="content">

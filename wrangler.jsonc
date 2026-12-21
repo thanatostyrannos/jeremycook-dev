@@ -19,10 +19,11 @@
     { "binding": "STATUS_KV", "id": "REPLACE_WITH_STATUS_KV_ID" }
   ],
   "triggers": { "crons": ["*/5 * * * *"] },
-  // Custom domain. Attaching it creates the DNS record for the apex only; existing MX
-  // records for jeremy@jeremycook.dev are not touched.
+  // Production (main branch): the apex and www as custom domains. Attaching them creates their
+  // DNS records; existing MX records for jeremy@jeremycook.dev are not touched.
   "routes": [
-    { "pattern": "jeremycook.dev", "custom_domain": true }
+    { "pattern": "jeremycook.dev", "custom_domain": true },
+    { "pattern": "www.jeremycook.dev", "custom_domain": true }
   ],
   "workers_dev": false,
   "observability": { "enabled": true },
@@ -37,6 +38,29 @@
     "CONTACT_TO": "",
     // Page the status cron checks.
     "STATUS_TARGET": "https://jeremycook.dev/"
-  }
+  },
   // Secret, set with: npx wrangler secret put TURNSTILE_SECRET_KEY
+  // (and again with --env dev for the test site).
+  // Test site (dev branch): `npm run deploy:dev` deploys the Worker "jeremycook-dev-dev"
+  // to dev.jeremycook.dev. Bindings are not inherited by environments, so they are repeated.
+  "env": {
+    "dev": {
+      "routes": [
+        { "pattern": "dev.jeremycook.dev", "custom_domain": true }
+      ],
+      "kv_namespaces": [
+        { "binding": "STATUS_KV", "id": "REPLACE_WITH_STATUS_KV_DEV_ID" }
+      ],
+      "triggers": { "crons": ["*/5 * * * *"] },
+      "send_email": [{ "name": "CONTACT_EMAIL" }],
+      "ratelimits": [
+        { "name": "CONTACT_LIMITER", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } }
+      ],
+      "vars": {
+        "CONTACT_FROM": "contact@jeremycook.dev",
+        "CONTACT_TO": "",
+        "STATUS_TARGET": "https://dev.jeremycook.dev/"
+      }
+    }
+  }
 }

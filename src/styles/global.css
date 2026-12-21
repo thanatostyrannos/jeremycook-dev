@@ -102,3 +102,6 @@ code { font: 0.9em var(--mono); color: var(--accent); }
 /* Plain pages (about, projects, resume, contact) */
 .page-head { margin-bottom: 2.5rem; }
 .page-head h1 { font-size: clamp(1.8rem, 2vw + 1rem, 2.5rem); }
+
+/* Test-site marker (dev.jeremycook.dev only) */
+.dev-flag { position: fixed; top: 0.75rem; right: 0.75rem; z-index: 60; margin: 0; font: 700 0.68rem/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: #1a1300; background: var(--accent-2); padding: 0.4rem 0.6rem; border-radius: 6px; }

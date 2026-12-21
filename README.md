@@ -22,38 +22,46 @@ npm test               # unit tests (contact form, data checks)
 | Test network map and the layer 3 to 7 write-ups | `src/data/lab.js` |
 | Resume .docx | generated from the files above on every build |
 
+## Branches and sites
+| Branch | Site | Worker | Command |
+| --- | --- | --- | --- |
+| `main` | jeremycook.dev and www.jeremycook.dev | `jeremycook-dev` | `npm run deploy` |
+| `dev` | dev.jeremycook.dev (test site, not indexed, marked "Test site") | `jeremycook-dev-dev` | `npm run deploy:dev` |
+
+Work on `dev`, check it on dev.jeremycook.dev, then merge to `main`.
+
 ## Deploy to Cloudflare (first time)
 Nothing here changes the domain's email (MX) records.
 
-1. `npx wrangler login`
-2. Contact form (optional, the site works without it):
+1. `npx wrangler login` (or check with `npx wrangler whoami`).
+2. Status panel storage, one namespace per site:
+   `npx wrangler kv namespace create STATUS_KV` and
+   `npx wrangler kv namespace create STATUS_KV --env dev`.
+   Paste the ids over `REPLACE_WITH_STATUS_KV_ID` and `REPLACE_WITH_STATUS_KV_DEV_ID` in
+   `wrangler.jsonc`, then keep them out of git with
+   `git update-index --skip-worktree wrangler.jsonc`.
+3. DNS: the custom domains create records for `jeremycook.dev`, `www` and `dev`. If one of
+   those names already has an A, AAAA or CNAME record, remove that one record first.
+4. Contact form (optional, the site works without it):
    - Cloudflare dashboard > jeremycook.dev > Email > Email Routing: add and verify the
      address that should receive form messages as a destination address.
-   - Put that address in `wrangler.jsonc` under `vars.CONTACT_TO`.
+   - Put that address in `wrangler.jsonc` under `vars.CONTACT_TO` (and `env.dev.vars`).
    - Turnstile > Add widget for `jeremycook.dev` (Managed). Put the **site key** in
      `src/data/site.js` (`turnstileSiteKey`), then run
-     `npx wrangler secret put TURNSTILE_SECRET_KEY` and paste the **secret key**.
-3. Live status panel: `npx wrangler kv namespace create STATUS_KV` and paste the id it
-   prints into `wrangler.jsonc` (`kv_namespaces`). The cron trigger (every 5 minutes) is
-   already in `wrangler.jsonc`.
-4. Optional: Web Analytics > add site > copy the token into `webAnalyticsToken`.
-5. `npm run deploy` (runs tests, builds, deploys). The `routes` entry with
-   `custom_domain: true` attaches jeremycook.dev to the Worker and creates its DNS record.
-   If an A/AAAA/CNAME record already exists for the apex, remove that one record first.
-6. Check: `curl -s https://jeremycook.dev/api/status` returns JSON; after 5 to 10 minutes
-   `count` is above 0. `npx wrangler tail` shows the cron runs. If the checks record
-   failures while the site loads fine in a browser, point `STATUS_TARGET` at another URL that
-   serves the same page.
-7. Optional `www`: add a Redirect Rule (Rules > Redirect Rules) from `www.jeremycook.dev/*`
-   to `https://jeremycook.dev/${1}` with a proxied `www` record.
+     `npx wrangler secret put TURNSTILE_SECRET_KEY` (and again with `--env dev`).
+5. Optional: Web Analytics > add site > copy the token into `webAnalyticsToken`.
+6. `npm run deploy:dev` for the test site, `npm run deploy` for production. Each runs the
+   tests and builds first.
+7. Check: `curl -s https://jeremycook.dev/api/status` (or `dev.`) returns JSON; after 5 to
+   10 minutes `count` is above 0. `npx wrangler tail` shows the cron runs.
 
 ## CI/CD on GitHub
 | Workflow | When | What it does |
 | --- | --- | --- |
-| `ci.yml` | every pull request and push to `main` | `npm ci`, `npm audit` (fails on high), registry signature check, tests, production build, blocks any draft project from shipping |
+| `ci.yml` | every pull request and push to `main` or `dev` | `npm ci`, `npm audit` (fails on high), registry signature check, tests, production build, blocks any draft project from shipping |
 | `security.yml` | pull requests, pushes, Mondays | Gitleaks secret scan of the full history; CodeQL (JavaScript and the workflows themselves) and dependency review when the repo is public |
 | `scorecard.yml` | pushes to `main` | OpenSSF Scorecard supply-chain checks when the repo is public |
-| `deploy.yml` | only when you run it from `main`, or publish a release | reruns CI, then `wrangler deploy` |
+| `deploy.yml` | every push to `main` or `dev` (skips itself until the Cloudflare secrets are set) | reruns CI, fills in the KV ids from secrets, builds, then deploys `main` to production and `dev` to dev.jeremycook.dev |
 | `dependabot.yml` | weekly | update PRs for npm packages and GitHub Actions |
 
 GitHub's free CodeQL, secret scanning, push protection and dependency review cover
@@ -69,8 +77,10 @@ Deploy secrets (Settings > Secrets and variables > Actions):
 - `CLOUDFLARE_API_TOKEN`: Cloudflare dashboard > My Profile > API Tokens > "Edit Cloudflare
   Workers" template, limited to your account and the jeremycook.dev zone.
 - `CLOUDFLARE_ACCOUNT_ID`
+- `STATUS_KV_ID` and `STATUS_KV_DEV_ID`: the two KV namespace ids from step 2 above.
 
-To deploy: Actions > Deploy > Run workflow (branch `main`).
+Once they are set, pushing to `dev` updates the test site and pushing to `main` updates
+production.
 
 ### Or deploy from your Argo Workflows
 `deploy/argo/workflowtemplate.yaml` runs the same tests, audit, build and deploy in a

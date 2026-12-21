@@ -51,3 +51,13 @@ test('every project has a known group and exactly one is the Now card', () => {
   assert.equal(projects.filter((p) => p.group === 'now').length, 1);
   assert.equal(new Set(sections.map((s) => s.id)).size, sections.length);
 });
+
+test('main serves the apex and www, dev serves dev.jeremycook.dev', async () => {
+  const raw = await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
+  const cfg = JSON.parse(raw.replace(/^\s*\/\/.*$/gm, ''));
+  const prod = cfg.routes.map((r) => r.pattern).sort();
+  assert.deepEqual(prod, ['jeremycook.dev', 'www.jeremycook.dev']);
+  assert.deepEqual(cfg.env.dev.routes.map((r) => r.pattern), ['dev.jeremycook.dev']);
+  assert.equal(cfg.env.dev.vars.STATUS_TARGET, 'https://dev.jeremycook.dev/');
+  for (const c of [cfg, cfg.env.dev]) assert.ok(c.kv_namespaces[0].id.startsWith('REPLACE_WITH_'), 'KV ids stay out of git');
+});
